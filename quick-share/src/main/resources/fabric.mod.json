@@ -15,7 +15,7 @@
 		"sources": "https://github.com/choculaterie/Quick-Share-Addon",
 		"issues": "https://github.com/Choculaterie/Quick-Share-Addon/issues"
 	},
-	"license": "MIT",
+	"license": "AGPL-3.0-only",
 	"icon": "assets/quickshare/icon.png",
 	"environment": "client",
 	"entrypoints": {
