@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.io.File;
@@ -43,33 +42,25 @@ public abstract class MixinWidgetDirectoryEntry extends WidgetBase {
     }
 
     @Inject(method = "render", at = @At("HEAD"))
-    private void beforeRender(GuiContext context, int mouseX, int mouseY, boolean isActiveGui, CallbackInfo ci) {
-        lastMouseX = mouseX;
-        lastMouseY = mouseY;
+    private void beforeRender(GuiContext context, boolean isActiveGui, CallbackInfo ci) {
+        lastMouseX = context.mouseX();
+        lastMouseY = context.mouseY();
         originalWidth = this.getWidth();
         if (isLitematicFile()) {
             this.setWidth(originalWidth - BUTTON_WIDTH);
         }
     }
 
-    @ModifyVariable(method = "render", at = @At("HEAD"), ordinal = 0, argsOnly = true, name = "mouseX")
-    private int modifyMouseX(int mouseX) {
-        return isMouseOverButton(mouseX, lastMouseY) ? -1 : mouseX;
-    }
 
-    @ModifyVariable(method = "render", at = @At("HEAD"), ordinal = 1, argsOnly = true, name = "mouseY")
-    private int modifyMouseY(int mouseY) {
-        return isMouseOverButton(lastMouseX, mouseY) ? -1 : mouseY;
-    }
 
     @Inject(method = "render", at = @At("RETURN"))
-    private void afterRender(GuiContext context, int mouseX, int mouseY, boolean isActiveGui, CallbackInfo ci) {
+    private void afterRender(GuiContext context, boolean isActiveGui, CallbackInfo ci) {
         if (isLitematicFile()) {
             this.setWidth(originalWidth);
         }
 
-        mouseX = lastMouseX;
-        mouseY = lastMouseY;
+        int mouseX = lastMouseX;
+        int mouseY = lastMouseY;
         File file = entry.getFullPath().toFile();
         if (!file.isFile() || !file.getName().toLowerCase().endsWith(".litematic")) {
             QuickShareClickTracker.clearButtonBounds(entry);

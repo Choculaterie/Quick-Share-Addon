@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.io.File;
@@ -54,26 +53,18 @@ public abstract class MixinCustomDirectoryEntry extends WidgetBase {
     }
 
     @Inject(method = "render", at = @At("HEAD"))
-    private void beforeRender(GuiContext context, int mouseX, int mouseY, boolean isActiveGui, CallbackInfo ci) {
-        lastMouseX = mouseX;
-        lastMouseY = mouseY;
+    private void beforeRender(GuiContext context, boolean isActiveGui, CallbackInfo ci) {
+        lastMouseX = context.mouseX();
+        lastMouseY = context.mouseY();
         originalWidth = this.getWidth();
     }
 
-    @ModifyVariable(method = "render", at = @At("HEAD"), ordinal = 0, argsOnly = true, name = "mouseX")
-    private int modifyMouseX(int mouseX) {
-        return isMouseOverButton(mouseX, lastMouseY) ? -1 : mouseX;
-    }
 
-    @ModifyVariable(method = "render", at = @At("HEAD"), ordinal = 1, argsOnly = true, name = "mouseY")
-    private int modifyMouseY(int mouseY) {
-        return isMouseOverButton(lastMouseX, mouseY) ? -1 : mouseY;
-    }
 
     @Inject(method = "render", at = @At("RETURN"))
-    private void afterRender(GuiContext context, int mouseX, int mouseY, boolean isActiveGui, CallbackInfo ci) {
-        mouseX = lastMouseX;
-        mouseY = lastMouseY;
+    private void afterRender(GuiContext context, boolean isActiveGui, CallbackInfo ci) {
+        int mouseX = lastMouseX;
+        int mouseY = lastMouseY;
         WidgetFileBrowserBase.DirectoryEntry entry = quickshare$getEntry();
         File file = entry.getFullPath().toFile();
         if (!file.isFile() || !file.getName().toLowerCase().endsWith(".litematic")) {
