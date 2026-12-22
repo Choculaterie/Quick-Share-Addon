@@ -11,8 +11,8 @@
 		"soller"
 	],
 	"contact": {
-		"homepage": "https://choculaterie.com/",
-		"sources": "https://github.com/choculaterie/Quick-Share-Addon",
+		"homepage": "https://choculaterie.com/mods/Litematica%20Quick%20Share%20Addon",
+		"sources": "https://github.com/Choculaterie/Quick-Share-Addon",
 		"issues": "https://github.com/Choculaterie/Quick-Share-Addon/issues"
 	},
 	"license": "AGPL-3.0-only",
